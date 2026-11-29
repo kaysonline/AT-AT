@@ -1,5 +1,7 @@
-
-
+## Introduction
+This is an application using `Hono` Framework & `Typescript`. The application has a qr scanner which will be used to mark student's attendance.
+The application will be opened in a cellphone and scan the code using cellphone camera. The client side application will make `API` calls to the server side to track the attendance and persist in a database.
+This project uses [Cloudflare workers](https://developers.cloudflare.com/workers/) with D1 database.
 
 
 ### Database Tables
@@ -18,7 +20,7 @@ erDiagram
     }
     STUDENT ||--o{ ATTENDANCE_RECORD : has
     ATTENDANCE_RECORD {
-        string id PK
+        int id PK "auto increment"
         string studentId FK, UK "unique with attendanceDate"
         date attendanceDate UK "unique with studentId"
         string status
@@ -28,8 +30,8 @@ erDiagram
     }
     ATTENDANCE_RECORD ||--|{ ATTENDANCE_HISTORY : has
     ATTENDANCE_HISTORY {
-        string id PK
-        string attendanceRecordId FK
+        int id PK "auto increment"
+        int attendanceRecordId FK
         string status
         string source
         string recordedBy
@@ -40,29 +42,31 @@ erDiagram
 
 ## Commands
 
-```
-npx wrangler dev
-```
-
-
-```
-npx wrangler d1 migrations apply attendance-db --local
-```
-
-```
-Remove-Item -Recurse -Force .wrangler\state
-```
-
-```
-npx wrangler d1 execute attendance-db --local --file=./seed/seed1.sql
-```
-
-
-```
-npx wrangler d1 execute attendance-db --local --command "SELECT * FROM student"
-```
-
-
-```
-npx wrangler d1 execute attendance-db --local --command "INSERT INTO attendance_record (id, student_id, attendance_date, student_status, source, last_updated_by, last_updated_date_time) VALUES ('rec_2', 'stu_k3p9x2', '2026-11-23', 'present', 'scan', 'teacher@school.org', '2026-11-23T16:00:00Z')" 
-```
+- To run application locally:
+    ```
+    npx wrangler dev
+    ```
+- To run unit tests:
+    ```
+    npx vitest run
+    ```
+- To run database migration locally:
+    ```
+    npx wrangler d1 migrations apply attendance-db --local
+    ```
+- To delete the local database before running migration again:
+    ```
+    Remove-Item -Recurse -Force .wrangler\state
+    ```
+- To run seed script to populate seed data:
+    ```
+    npx wrangler d1 execute attendance-db --local --file=./seed/seed1.sql
+    ```
+- To select all rows from local `student` table:
+    ```
+    npx wrangler d1 execute attendance-db --local --command "SELECT * FROM student"
+    ```
+- Insert in to `attendance_record` to test trigger:
+    ```
+    npx wrangler d1 execute attendance-db --local --command "INSERT INTO attendance_record (student_id, attendance_date, student_status, source, last_updated_by, last_updated_date_time) VALUES ('stu_k3p9x2', '2026-11-23', 'present', 'scan', 'teacher@school.org', '2026-11-23T16:00:00Z')" 
+    ```

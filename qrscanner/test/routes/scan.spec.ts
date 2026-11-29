@@ -1,6 +1,6 @@
 import { env, SELF } from "cloudflare:test";
-import { localDate } from "../src/index";
 import { beforeEach, describe, expect, it } from "vitest";
+import { resetDb } from "../helpers/db";
 
 const scan = (body: unknown) =>
 	SELF.fetch("https://example.com/api/scan", {
@@ -9,17 +9,7 @@ const scan = (body: unknown) =>
 		body: JSON.stringify(body),
 	});
 
-beforeEach(async () => {
-	await env.DB.batch([
-		env.DB.prepare("DELETE FROM attendance_history"),
-		env.DB.prepare("DELETE FROM attendance_record"),
-		env.DB.prepare("DELETE FROM student"),
-		env.DB.prepare("DELETE FROM classroom"),
-		env.DB.prepare("INSERT INTO classroom (id, name) VALUES ('c1', 'Class')"),
-		env.DB.prepare("INSERT INTO student (id, name, classroom_id) VALUES ('s1', 'Ann', 'c1')"),
-		env.DB.prepare("INSERT INTO student (id, name, classroom_id, active) VALUES ('s2', 'Bob', 'c1', 0)"),
-	]);
-});
+beforeEach(resetDb);
 
 describe("POST /api/scan", () => {
 	it("marks present and writes a history row", async () => {
@@ -62,18 +52,5 @@ describe("POST /api/scan", () => {
 	it("404 for unknown student, 409 for inactive", async () => {
 		expect((await scan({ studentId: "nope", scannedBy: "t" })).status).toBe(404);
 		expect((await scan({ studentId: "s2", scannedBy: "t" })).status).toBe(409);
-	});
-});
-
-describe("localDate (Mountain time)", () => {
-	it("uses the Mountain calendar day, not UTC", () => {
-		// 2026-11-25 03:00 UTC = 2026-11-24 20:00 MST
-		expect(localDate(new Date("2026-11-25T03:00:00Z"))).toBe("2026-11-24");
-		// 2026-11-25 07:00 UTC = 2026-11-25 00:00 MST
-		expect(localDate(new Date("2026-11-25T07:00:00Z"))).toBe("2026-11-25");
-	});
-	it("handles daylight saving (MDT, UTC-6)", () => {
-		expect(localDate(new Date("2026-07-01T05:59:00Z"))).toBe("2026-06-30");
-		expect(localDate(new Date("2026-07-01T06:00:00Z"))).toBe("2026-07-01");
 	});
 });

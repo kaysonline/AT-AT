@@ -13,7 +13,7 @@ CREATE TABLE student (
 CREATE INDEX idx_student_classroom ON student(classroom_id);
 
 CREATE TABLE attendance_record (
-  id                     TEXT PRIMARY KEY,
+  id                     INTEGER PRIMARY KEY AUTOINCREMENT,
   student_id             TEXT NOT NULL REFERENCES student(id),
   attendance_date        TEXT NOT NULL
     CHECK (attendance_date GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
@@ -27,8 +27,8 @@ CREATE TABLE attendance_record (
 );
 
 CREATE TABLE attendance_history (
-  id                   TEXT PRIMARY KEY,
-  attendance_record_id TEXT NOT NULL REFERENCES attendance_record(id),
+  id                   INTEGER PRIMARY KEY AUTOINCREMENT,
+  attendance_record_id INTEGER NOT NULL REFERENCES attendance_record(id),
   student_status       TEXT NOT NULL,
   source               TEXT NOT NULL,
   recorded_by          TEXT NOT NULL,
@@ -40,9 +40,9 @@ CREATE TRIGGER attendance_record_ai
 AFTER INSERT ON attendance_record
 BEGIN
   INSERT INTO attendance_history
-    (id, attendance_record_id, student_status, source, recorded_by, record_date_time)
+    (attendance_record_id, student_status, source, recorded_by, record_date_time)
   VALUES
-    (lower(hex(randomblob(16))), NEW.id, NEW.student_status, NEW.source,
+    (NEW.id, NEW.student_status, NEW.source,
      NEW.last_updated_by, NEW.last_updated_date_time);
 END;
 
@@ -51,8 +51,8 @@ AFTER UPDATE ON attendance_record
 WHEN OLD.student_status IS NOT NEW.student_status OR OLD.source IS NOT NEW.source
 BEGIN
   INSERT INTO attendance_history
-    (id, attendance_record_id, student_status, source, recorded_by, record_date_time)
+    (attendance_record_id, student_status, source, recorded_by, record_date_time)
   VALUES
-    (lower(hex(randomblob(16))), NEW.id, NEW.student_status, NEW.source,
+    (NEW.id, NEW.student_status, NEW.source,
      NEW.last_updated_by, NEW.last_updated_date_time);
 END;
