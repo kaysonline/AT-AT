@@ -21,7 +21,7 @@ export type ScanResult = {
 // Records today's attendance for a student from a QR scan.
 // Idempotent: a repeat scan on the same day returns the existing record untouched (created = false).
 export async function recordScan(db: D1Database, input: ScanBody, now = new Date()): Promise<ScanResult> {
-	const { studentId, scannedBy, late } = input;
+	const { studentId, scannedBy, tardy } = input;
 
 	const student = await db
 		.prepare("SELECT id, name, active FROM student WHERE id = ?1")
@@ -31,7 +31,7 @@ export async function recordScan(db: D1Database, input: ScanBody, now = new Date
 	if (!student.active) throw new ConflictError("Student is inactive");
 
 	const attendanceDate = localDate(now);
-	const status = late ? "late" : "present";
+	const status = tardy ? "tardy" : "present";
 
 	const insert = await db
 		.prepare(

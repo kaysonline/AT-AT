@@ -18,7 +18,7 @@ CREATE TABLE attendance_record (
   attendance_date        TEXT NOT NULL
     CHECK (attendance_date GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
   student_status         TEXT NOT NULL
-    CHECK (student_status IN ('present', 'late', 'absent', 'excused', 'voided')),
+    CHECK (student_status IN ('present', 'tardy', 'absent', 'excused', 'voided')),
   source                 TEXT NOT NULL
     CHECK (source IN ('scan', 'manual')),
   last_updated_by        TEXT NOT NULL,

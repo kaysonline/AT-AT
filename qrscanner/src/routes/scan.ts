@@ -6,7 +6,7 @@ import type { AppEnv } from "../types";
 
 const scan = new Hono<AppEnv>();
 
-// POST /api/scan  { studentId, scannedBy, late? }
+// POST /api/scan  { studentId, scannedBy, tardy? }
 // 201 = new record, 200 = already recorded today (idempotent, existing record untouched)
 scan.post(
 	"/",

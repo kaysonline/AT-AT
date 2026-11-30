@@ -23,15 +23,15 @@ describe("POST /api/scan", () => {
 		expect(hist!.n).toBe(1);
 	});
 
-	it("marks late when late=true", async () => {
-		const res = await scan({ studentId: "s1", scannedBy: "teacher", late: true });
+	it("marks tardy when tardy=true", async () => {
+		const res = await scan({ studentId: "s1", scannedBy: "teacher", tardy: true });
 		expect(res.status).toBe(201);
-		expect(((await res.json()) as any).record.status).toBe("late");
+		expect(((await res.json()) as any).record.status).toBe("tardy");
 	});
 
 	it("is idempotent: repeat scan returns existing record unchanged", async () => {
 		await scan({ studentId: "s1", scannedBy: "teacher" });
-		const res = await scan({ studentId: "s1", scannedBy: "other", late: true });
+		const res = await scan({ studentId: "s1", scannedBy: "other", tardy: true });
 		expect(res.status).toBe(200);
 		const json: any = await res.json();
 		expect(json.alreadyScanned).toBe(true);
@@ -44,7 +44,7 @@ describe("POST /api/scan", () => {
 	it("validates input", async () => {
 		expect((await scan({ scannedBy: "t" })).status).toBe(400);
 		expect((await scan({ studentId: "s1" })).status).toBe(400);
-		expect((await scan({ studentId: "s1", scannedBy: "t", late: "yes" })).status).toBe(400);
+		expect((await scan({ studentId: "s1", scannedBy: "t", tardy: "yes" })).status).toBe(400);
 		const bad = await SELF.fetch("https://example.com/api/scan", { method: "POST", body: "nope" });
 		expect(bad.status).toBe(400);
 	});
