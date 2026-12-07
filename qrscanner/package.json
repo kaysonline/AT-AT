@@ -3,22 +3,31 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "deploy": "wrangler deploy",
+    "deploy": "npm run build:ui && wrangler deploy",
     "dev": "wrangler dev",
     "start": "wrangler dev",
     "test": "vitest",
-    "cf-typegen": "wrangler types"
+    "cf-typegen": "wrangler types",
+    "dev:ui": "vite --config ui/vite.config.mts --host",
+    "build:ui": "vite build --config ui/vite.config.mts",
+    "typecheck:ui": "tsc -p ui/tsconfig.json"
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "^1.4.3",
+    "@preact/preset-vite": "^2.10.6",
+    "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.6",
+    "tailwindcss": "^4.3.5",
     "typescript": "^5.5.2",
+    "vite": "^8.4.1",
     "vitest": "~5.0.3",
     "wrangler": "^4.166.0"
   },
   "dependencies": {
     "@hono/zod-validator": "^0.9.1",
     "hono": "^4.13.20",
+    "preact": "^11.3.0",
+    "qr-scanner": "^1.4.2",
     "zod": "^4.6.7"
   }
 }
