@@ -7,6 +7,7 @@ export const scanBodySchema = z.object(
 	{
 		studentId: requiredString("studentId"),
 		scannedBy: requiredString("scannedBy"),
+		classroomId: requiredString("classroomId"),
 		tardy: z.boolean({ error: "tardy must be a boolean" }).default(false),
 	},
 	{ error: "Body must be a JSON object" },

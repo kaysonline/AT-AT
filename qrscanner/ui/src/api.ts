@@ -15,9 +15,20 @@ export type ScanOutcome =
 	| { kind: "ok"; data: ScanResponse }
 	| { kind: "error"; message: string; network?: boolean };
 
+export type Classroom = { id: string; name: string };
+
+// Throws on network errors and non-OK responses so the caller can show a retry
+export async function fetchClasses(): Promise<Classroom[]> {
+	const res = await fetch("/api/classes");
+	if (!res.ok) throw new Error(`Request failed (${res.status})`);
+	const json = (await res.json()) as { classes: Classroom[] };
+	return json.classes;
+}
+
 export async function postScan(body: {
 	studentId: string;
 	scannedBy: string;
+	classroomId: string;
 	tardy: boolean;
 }): Promise<ScanOutcome> {
 	let res: Response;
