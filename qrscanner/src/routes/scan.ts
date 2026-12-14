@@ -6,7 +6,8 @@ import type { AppEnv } from "../types";
 
 const scan = new Hono<AppEnv>();
 
-// POST /api/scan  { studentId, scannedBy, tardy? }
+// POST /api/scan  { studentId, scannedBy, classroomId, tardy? }
+// 409 if the student is inactive or not in classroomId
 // 201 = new record, 200 = already recorded today (idempotent, existing record untouched)
 scan.post(
 	"/",
