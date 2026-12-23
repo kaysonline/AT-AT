@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { type Classroom, fetchClasses, postScan } from "./api";
 import { canStart } from "./canStart";
 import { ResultCard, type ScanDisplay } from "./components/ResultCard";
+import { Roster } from "./components/Roster";
 import { Scanner } from "./components/Scanner";
 import { feedback } from "./feedback";
 
@@ -31,6 +32,7 @@ export function App() {
 	const [classroom, setClassroom] = useState(loadSavedClassroom);
 	const [editing, setEditing] = useState(() => !scannedBy || !classroom);
 	const [classList, setClassList] = useState<ClassList>({ status: "loading" });
+	const [view, setView] = useState<"scan" | "roster">("scan");
 	const [tardy, setTardy] = useState(false);
 	const [result, setResult] = useState<ScanDisplay | null>(null);
 	const [count, setCount] = useState(0);
@@ -147,6 +149,11 @@ export function App() {
 		);
 	}
 
+	// Leaving the scan view unmounts the camera, so it is released while on the roster
+	if (view === "roster") {
+		return <Roster classroomId={classroom.id} className={classroom.name} teacher={scannedBy} onBack={() => setView("scan")} />;
+	}
+
 	return (
 		<div class="flex h-full flex-col pt-[env(safe-area-inset-top)]">
 			<header class="flex items-center justify-between gap-3 border-b border-slate-700 px-4 py-3">
@@ -158,6 +165,13 @@ export function App() {
 				<span class="text-sm text-slate-300" aria-label="Scans this session">
 					{count} checked in
 				</span>
+				<button
+					type="button"
+					onClick={() => setView("roster")}
+					class="shrink-0 rounded-lg bg-slate-700 px-3 py-2 text-sm font-semibold active:bg-slate-600"
+				>
+					Roster
+				</button>
 				<label class="flex shrink-0 cursor-pointer items-center gap-2 select-none">
 					<span class={`text-sm font-medium ${tardy ? "text-amber-300" : "text-slate-300"}`}>Tardy</span>
 					<input

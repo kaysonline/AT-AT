@@ -66,3 +66,19 @@ describe("POST /api/scan", () => {
 		expect(n!.n).toBe(0);
 	});
 });
+
+describe("scan after a manual override", () => {
+	it("returns the existing manual record untouched", async () => {
+		await env.DB.prepare(
+			`INSERT INTO attendance_record (student_id, attendance_date, student_status, source, last_updated_by, last_updated_date_time)
+			 VALUES ('s1', ?1, 'absent', 'manual', 'Ms. R', '2026-12-01T00:00:00Z')`,
+		)
+			.bind(new Intl.DateTimeFormat("en-CA", { timeZone: "America/Denver" }).format(new Date()))
+			.run();
+		const res = await scan({ studentId: "s1", scannedBy: "teacher", classroomId: "c1" });
+		const json: any = await res.json();
+		expect(json.alreadyScanned).toBe(true);
+		expect(json.record.status).toBe("absent");
+		expect(json.record.source).toBe("manual");
+	});
+});
